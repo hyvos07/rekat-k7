@@ -1,0 +1,104 @@
+<a
+  class="whatsapp-float"
+  href="https://wa.me/6288902068861"
+  target="_blank"
+  rel="noreferrer"
+  aria-label="Sapa REKAT K7 melalui WhatsApp"
+>
+  <span class="whatsapp-hint" aria-hidden="true">Hubungi kami di WhatsApp</span>
+  <span class="whatsapp-icon" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="currentColor">
+      <path d="M16.04 3.2a12.66 12.66 0 0 0-10.8 19.26L3.5 28.8l6.5-1.7a12.67 12.67 0 1 0 6.04-23.9Zm0 23.14c-1.9 0-3.75-.5-5.37-1.46l-.38-.22-3.86 1.02 1.03-3.76-.25-.39A10.42 10.42 0 1 1 16.04 26.34Zm5.72-7.81c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.2.31-.81 1.02-.99 1.23-.18.2-.37.23-.68.08-.31-.16-1.31-.49-2.49-1.54-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.13-.63.14-.13.31-.36.46-.54.16-.18.21-.31.31-.52.1-.2.06-.39-.02-.54-.08-.16-.71-1.72-.97-2.35-.25-.61-.51-.53-.71-.54l-.61-.01c-.21 0-.54.08-.82.39-.28.31-1.07 1.05-1.07 2.56s1.1 2.97 1.25 3.18c.16.2 2.17 3.32 5.25 4.65.73.31 1.3.5 1.74.64.73.23 1.4.2 1.93.12.59-.09 1.85-.76 2.1-1.49.26-.74.26-1.36.18-1.49-.08-.13-.28-.21-.59-.36Z" />
+    </svg>
+  </span>
+</a>
+
+<style>
+  .whatsapp-float {
+    position: fixed;
+    z-index: 14;
+    right: 26px;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    display: grid;
+    width: 60px;
+    height: 60px;
+    place-items: center;
+    color: #fff;
+    background: #25a95a;
+    border: 3px solid rgba(255, 255, 255, .94);
+    border-radius: 50%;
+    box-shadow: 0 6px 22px rgba(28, 104, 59, .27);
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    animation: whatsapp-arrive .7s .8s both;
+  }
+
+  .whatsapp-float::before {
+    position: absolute;
+    inset: -7px;
+    border: 1px solid rgba(37, 169, 90, .36);
+    border-radius: inherit;
+    content: '';
+    animation: whatsapp-ring 2s 2.1s ease-out infinite;
+    pointer-events: none;
+  }
+
+  .whatsapp-float:hover,
+  .whatsapp-float:focus-visible {
+    background: #168c48;
+    box-shadow: 0 10px 30px rgba(28, 104, 59, .34);
+    transform: translateY(-3px) scale(1.04);
+  }
+
+  .whatsapp-float:focus-visible {
+    outline: 3px solid #e6bd5b;
+    outline-offset: 4px;
+  }
+
+  .whatsapp-icon { width: 31px; height: 31px; display: block; animation: whatsapp-throb 2s 2s ease-in-out infinite; }
+  .whatsapp-icon svg { width: 100%; height: 100%; }
+
+  .whatsapp-hint {
+    position: absolute;
+    right: calc(100% + 12px);
+    white-space: nowrap;
+    padding: 9px 12px;
+    border-radius: 99px;
+    color: #4d473f;
+    background: #fffdf9;
+    box-shadow: 0 4px 18px rgba(52, 38, 26, .12);
+    font: 600 11px/1 'DM Sans', Avenir, 'Segoe UI', sans-serif;
+    opacity: 0;
+    transform: translateX(5px);
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events: none;
+  }
+
+  .whatsapp-float:hover .whatsapp-hint,
+  .whatsapp-float:focus-visible .whatsapp-hint { opacity: 1; transform: translateX(0); }
+
+  @keyframes whatsapp-arrive {
+    from { opacity: 0; transform: translateY(14px) scale(.8); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes whatsapp-throb {
+    0%, 100% { scale: 1; }
+    12% { scale: 1.12; }
+    24% { scale: 1; }
+    36% { scale: 1.08; }
+    50%, 78% { scale: 1; }
+  }
+  @keyframes whatsapp-ring {
+    0%, 38% { opacity: 0; transform: scale(.9); }
+    44% { opacity: .65; }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+
+  @media (max-width: 640px) {
+    .whatsapp-float { width: 56px; height: 56px; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); }
+    .whatsapp-icon { width: 29px; height: 29px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .whatsapp-float, .whatsapp-float::before, .whatsapp-icon { animation: none; }
+    .whatsapp-hint { transition: none; }
+  }
+</style>

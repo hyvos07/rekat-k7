@@ -1,0 +1,291 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArrowUpRight from "../components/ArrowUpRight.astro";
+import PhotoShuffle from "../components/PhotoShuffle.astro";
+import { formatDescription } from "../utils";
+import photos from "../data/gallery.json";
+import events from "../data/events.json";
+import news from "../data/news.json";
+const featured = photos.slice(0, 3);
+const reflectionPhotos = [
+  photos[0],
+  photos[1],
+  photos[2],
+  photos[3],
+  photos[0],
+  photos[2],
+  photos[1],
+];
+const upcoming = (
+  events as Array<{
+    isUpcoming?: boolean;
+    date: string;
+    time?: string;
+    title: string;
+    location: string;
+    description?: string;
+    image?: string;
+    registrationUrl?: string;
+  }>
+)
+  .filter((event) => event.isUpcoming)
+  .slice(0, 2);
+const agendaPosterSrc = upcoming[0]?.image || "/assets/katedral.png";
+const agendaPosterAlt = upcoming[0]?.image
+  ? `Poster ${upcoming[0].title}`
+  : "Poster acara REKAT K7 di Katedral Jakarta.";
+const articles = news as Array<{
+  title: string;
+  excerpt: string;
+  contentUrl: string;
+}>;
+const moments = [
+  { ...photos[0], date: "" },
+  {
+    ...photos[1],
+    src: "/assets/katedral.png",
+    alt: "Katedral Jakarta.",
+    date: "",
+  },
+  { ...photos[2], date: "" },
+];
+---
+
+<BaseLayout active="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-photos" aria-hidden="true">
+      {featured.map((photo, i) => (
+        <div
+          class:list={["hero-photo", { "is-active": i === 0 }]}
+          data-hero-slide
+          style={`--photo:url('${photo.src}')`}
+        ></div>
+      ))}
+    </div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-inner wrap">
+      <div class="hero-copy" data-reveal>
+        <span class="eyebrow">
+          REKAT Katedral Jakarta
+        </span>
+        <h1 id="hero-title">
+          Bersama-sama
+          <br />
+          <span>Belajar </span> dan <span> Tumbuh </span> di Dalam Iman.
+        </h1>
+        <!-- <p>Ruang bagi remaja untuk saling mengenal, melayani, dan bertumbuh bersama dalam iman.</p> -->
+        <div class="hero-actions">
+          <a class="button button-primary" href="#cerita" data-scroll-to="cerita">
+            Yuk kenalan dengan REKAT
+            <svg class="button-scroll-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
+          </a>
+        </div>
+      </div>
+      <div class="hero-index">
+        <span data-hero-current>01</span>
+        <i></i> {String(featured.length).padStart(2, "0")}
+      </div>
+    </div>
+  </section>
+
+  <section id="cerita" class="intro-section section-pad wrap" data-reveal>
+    <div class="intro-copy">
+      <h2>
+        REKAT itu apa sih? 🤔
+      </h2>
+      <p class="intro-lead">
+        REKAT Katedral Jakarta adalah komunitas remaja yang bertumbuh bersama dalam iman, saling mengenal, dan melayani terkhususnya di lingkungan Gereja Katolik.
+      </p>
+    </div>
+    <PhotoShuffle photos={featured} />
+  </section>
+
+  <section class="moments-section section-pad">
+    <div class="wrap">
+      <div class="section-heading" data-reveal>
+        <div>
+          <div class="section-kicker">SOME PIECES FROM OUR STORY</div>
+          <h2>
+            Momen kecil dari
+            <br />
+            <em>cerita kami.</em>
+          </h2>
+        </div>
+        <a class="under-link" href="/gallery/">
+          Jelajahi galeri <ArrowUpRight />
+        </a>
+      </div>
+    </div>
+    <div
+      class="moment-wall"
+      data-frame-count={moments.length}
+      role="group"
+      aria-label="Foto kegiatan terbaru REKAT K7"
+    >
+      {moments.map((photo, index) => (
+        <a
+          class:list={["moment-frame", `moment-frame-${index + 1}`]}
+          href="/gallery/"
+          aria-label={`Lihat foto: ${photo.alt}`}
+        >
+          <img src={photo.src} alt={photo.alt} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="agenda" class="agenda-section section-pad wrap" data-reveal>
+    <div class="section-heading">
+      <div>
+        <div class="section-kicker">AGENDA KAMI SELANJUTNYA</div>
+        <h2>Acara selanjutnya menantimu.</h2>
+      </div>
+    </div>
+    <div class="agenda-layout has-poster">
+      <a
+        class="agenda-poster"
+        href={upcoming[0]?.registrationUrl || "/events/"}
+        aria-label={
+          upcoming[0]?.image
+            ? `Lihat poster ${upcoming[0].title}`
+            : "Lihat agenda REKAT K7"
+        }
+      >
+        <img src={agendaPosterSrc} alt={agendaPosterAlt} loading="lazy" />
+      </a>
+      <div class="agenda-content">
+        {upcoming.length ? (
+          <div class="agenda-feature">
+            <h3 class="agenda-feature-title">{upcoming[0].title}</h3>
+            <div class="agenda-feature-meta">
+              <time class="agenda-event-date">
+                {new Date(`${upcoming[0].date}T00:00:00`).toLocaleDateString(
+                  "id-ID",
+                  {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  },
+                )}
+              </time>
+              {upcoming[0].time && <span class="agenda-event-time">{upcoming[0].time}</span>}
+              <span class="agenda-event-location">{upcoming[0].location}</span>
+            </div>
+            {upcoming.slice(1).map((event) => (
+              <a
+                class="agenda-next-event"
+                href={event.registrationUrl || "/events/"}
+              >
+                <span>
+                  {new Date(`${event.date}T00:00:00`).toLocaleDateString(
+                    "id-ID",
+                    { day: "numeric", month: "short" },
+                  )}
+                </span>
+                <strong>{event.title}</strong>
+                <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="agenda-feature is-placeholder">
+            <h3 class="agenda-feature-title">Kegiatan baru segera hadir.</h3>
+            <p class="agenda-feature-description">
+              Informasi kegiatan, tanggal, dan detail lainnya akan diumumkan di
+              sini. Sampai jumpa di agenda berikutnya!
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+    <a class="button button-primary agenda-all-button" href="/events/">
+      Kegiatan lainnya <ArrowUpRight />
+    </a>
+  </section>
+
+  <section class="reflection-section">
+    <div class="reflection-carousel" aria-hidden="true">
+      <div class="reflection-track">
+        {[...reflectionPhotos, ...reflectionPhotos].map((photo) => (
+          <div class="reflection-slide">
+            <img
+              src={photo.src}
+              alt=""
+              loading="eager"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="reflection-inner wrap" data-reveal>
+      {articles.length ? (
+        <>
+          <h2>{articles[0].title}</h2>
+          <p>{articles[0].excerpt}</p>
+          <a class="button button-primary" href={articles[0].contentUrl}>
+            Baca selengkapnya <ArrowUpRight />
+          </a>
+        </>
+      ) : (
+        <>
+          <h2>
+            Setiap langkah kecil
+            <br />
+            berarti saat dijalani
+            <br />
+            <em>bersama.</em>
+          </h2>
+          <a class="button button-primary" href="/contact/">
+            Ikuti perjalanan kami <ArrowUpRight />
+          </a>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="visit-section section-pad wrap" data-reveal>
+    <div class="visit-copy">
+      <h2>
+        Ikuti kegiatan
+        <br />
+        kami di <em>Katedral</em>
+      </h2>
+      <p>
+        Perhatikan info lebih lanjut terkait tempat pertemuan di halaman <a href="/events/">Kegiatan</a>.
+      </p>
+      <a
+        class="button button-primary"
+        href="https://maps.google.com/?q=Katedral+Jakarta"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Cari di Google Maps <ArrowUpRight />
+      </a>
+    </div>
+    <div class="map-wrap">
+      <iframe
+        title="Peta lokasi Gereja Katedral Jakarta"
+        src="https://maps.google.com/maps?q=Gereja%20Katedral%20Jakarta&t=&z=15&ie=UTF8&iwloc=&output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </section>
+
+  <section class="closing-band">
+    <div class="wrap closing-inner">
+      <div class="closing-copy">
+        <h2><em>But wait,</em> REKAT itu apa sih? </h2>
+        <p>Temukan cerita, dan perjalanan iman yang kami jalani bersama.</p>
+      </div>
+      <a class="button button-light" href="/about/">Jelajahi cerita kami <ArrowUpRight /></a>
+    </div>
+  </section>
+<script>
+  document.querySelector<HTMLAnchorElement>('[data-scroll-to="cerita"]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    document.getElementById('cerita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+</BaseLayout>

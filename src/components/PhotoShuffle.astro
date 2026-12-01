@@ -1,0 +1,99 @@
+---
+const { photos = [] } = Astro.props;
+const cards = photos.slice(0, 3);
+---
+{cards.length > 0 && <button class="photo-shuffle" data-photo-shuffle type="button" aria-label="Acak foto kegiatan REKAT K7">
+  <span class="photo-shuffle-stack" aria-hidden="true">
+    {cards.map((photo, index) => <span class="photo-shuffle-card" data-shuffle-card data-position={index}>
+      <img src={photo.src} alt={photo.alt} loading="lazy" />
+    </span>)}
+  </span>
+</button>}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-photo-shuffle]').forEach((gallery) => {
+    const cards = [...gallery.querySelectorAll<HTMLElement>('[data-shuffle-card]')];
+    let autoShuffleTimer: number | undefined;
+
+    const scheduleAutoShuffle = () => {
+      window.clearTimeout(autoShuffleTimer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      autoShuffleTimer = window.setTimeout(() => {
+        if (shuffle()) scheduleAutoShuffle();
+      }, 5000);
+    };
+
+    const shuffle = () => {
+      if (gallery.classList.contains('is-shuffling')) return false;
+      const front = cards.find((card) => card.dataset.position === '0');
+      gallery.classList.add('is-shuffling');
+      front?.classList.add('is-moving');
+
+      window.setTimeout(() => {
+        cards.forEach((card) => {
+          const position = Number(card.dataset.position || 0);
+          card.dataset.position = String((position + cards.length - 1) % cards.length);
+        });
+        front?.classList.remove('is-moving');
+        window.setTimeout(() => gallery.classList.remove('is-shuffling'), 350);
+      }, 220);
+      return true;
+    };
+
+    gallery.addEventListener('click', () => {
+      if (shuffle()) scheduleAutoShuffle();
+    });
+    if (cards.length > 1) scheduleAutoShuffle();
+  });
+</script>
+
+<style>
+  .photo-shuffle {
+    position: relative;
+    justify-self: center;
+    align-self: center;
+    width: 320px;
+    height: 330px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+  }
+  .photo-shuffle-stack { position: absolute; inset: 0; }
+  .photo-shuffle-card {
+    position: absolute;
+    top: 2px;
+    left: 16px;
+    width: 224px;
+    height: 278px;
+    margin: 0;
+    padding: 9px 9px 37px;
+    background: #fff;
+    border: 1px solid rgba(67, 51, 34, .13);
+    box-shadow: 0 8px 22px rgba(67, 51, 34, .12);
+    transform-origin: 50% 82%;
+    transition: transform .32s cubic-bezier(.2,.75,.25,1);
+  }
+  .photo-shuffle-card img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-shuffle-card[data-position="0"] { z-index: 3; transform: translate(15px, 0) rotate(3deg); }
+  .photo-shuffle-card[data-position="1"] { z-index: 2; transform: translate(-5px, 7px) rotate(-6deg) scale(.96); }
+  .photo-shuffle-card[data-position="2"] { z-index: 1; transform: translate(24px, 14px) rotate(8deg) scale(.92); }
+  .photo-shuffle-card.is-moving { z-index: 4; transform: translate(64px, -78px) rotate(18deg) scale(1.08); transition-duration: .2s; }
+  .photo-shuffle:hover:not(.is-shuffling) .photo-shuffle-card[data-position="0"] { transform: translate(15px, -3px) rotate(5deg) scale(1.015); }
+  .photo-shuffle:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; border-radius: 8px; }
+  .photo-shuffle:disabled { cursor: default; }
+  @media (max-width: 900px) { .photo-shuffle { width: 320px; } .photo-shuffle-card { left: 12px; } }
+  @media (max-width: 640px) {
+    .photo-shuffle { justify-self: center; width: min(280px, calc(100vw - 64px)); height: 300px; margin: 42px auto 0; }
+    .photo-shuffle-card { left: calc((100% - min(200px, 100vw - 128px)) / 2); width: min(200px, calc(100vw - 128px)); height: 252px; }
+    .photo-shuffle-card[data-position="0"] { transform: translate(8px, 0) rotate(2deg); }
+    .photo-shuffle-card[data-position="1"] { transform: translate(-5px, 5px) rotate(-4deg) scale(.96); }
+    .photo-shuffle-card[data-position="2"] { transform: translate(10px, 10px) rotate(5deg) scale(.92); }
+    .photo-shuffle-card.is-moving { transform: translate(50px, -60px) rotate(15deg) scale(1.08); }
+    .photo-shuffle:hover .photo-shuffle-card[data-position="0"] { transform: translate(8px, -3px) rotate(4deg) scale(1.015); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .photo-shuffle-card { transition: none; }
+  }
+</style>

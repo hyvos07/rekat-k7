@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import site from '../data/site.json';
+---
+<BaseLayout title="Kontak — REKAT K7" active="contact" description="Temukan dan sapa komunitas REKAT K7.">
+  <section class="page-hero wrap">
+    <h1>Jadilah bagian<br />dari <em>kami!</em></h1>
+    <p>Ingin tahu lebih banyak atau ikut bergabung?<br />Kami menantikan kedatanganmu.</p>
+    <span class="page-emoji-space" aria-hidden="true"></span>
+  </section>
+
+  <section class="contact-page section-pad wrap">
+    <div class="contact-details">
+      <h2>Gereja Katedral<br />Jakarta</h2>
+      <p>Jl. Katedral No. 7B<br />Pasar Baru, Jakarta Pusat (10710)</p>
+      <!-- <a class="directions-link" href="https://maps.google.com/?q=Katedral+Jakarta" target="_blank" rel="noreferrer">
+        Buka di maps
+        <ArrowUpRight />
+      </a> -->
+      <div class="contact-socials" aria-label="Hubungi REKAT K7">
+        <a class="contact-social contact-social-whatsapp" href={site.whatsapp} target="_blank" rel="noreferrer" aria-label="Hubungi REKAT K7 di WhatsApp">
+          <svg class="social-logo" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M16.04 3.2a12.66 12.66 0 0 0-10.8 19.26L3.5 28.8l6.5-1.7a12.67 12.67 0 1 0 6.04-23.9Zm0 23.14c-1.9 0-3.75-.5-5.37-1.46l-.38-.22-3.86 1.02 1.03-3.76-.25-.39A10.42 10.42 0 1 1 16.04 26.34Zm5.72-7.81c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.2.31-.81 1.02-.99 1.23-.18.2-.37.23-.68.08-.31-.16-1.31-.49-2.49-1.54-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.13-.63.14-.13.31-.36.46-.54.16-.18.21-.31.31-.52.1-.2.06-.39-.02-.54-.08-.16-.71-1.72-.97-2.35-.25-.61-.51-.53-.71-.54l-.61-.01c-.21 0-.54.08-.82.39-.28.31-1.07 1.05-1.07 2.56s1.1 2.97 1.25 3.18c.16.2 2.17 3.32 5.25 4.65.73.31 1.3.5 1.74.64.73.23 1.4.2 1.93.12.59-.09 1.85-.76 2.1-1.49.26-.74.26-1.36.18-1.49-.08-.13-.28-.21-.59-.36Z" /></svg>
+          <span><strong>WhatsApp</strong><small>+62 889 0206 8861</small></span>
+          <ArrowUpRight class="social-arrow" />
+        </a>
+        <a class="contact-social contact-social-instagram" href={site.instagram} target="_blank" rel="noreferrer" aria-label="Ikuti REKAT K7 di Instagram, @rekat.katedraljkt">
+          <svg class="social-logo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" /></svg>
+          <span><strong>Instagram</strong><small>@rekat.katedraljkt</small></span>
+          <ArrowUpRight class="social-arrow" />
+        </a>
+      </div>
+    </div>
+    <div class="map-wrap contact-map">
+      <iframe title="Peta lokasi Gereja Katedral Jakarta" src="https://maps.google.com/maps?q=Gereja%20Katedral%20Jakarta&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</BaseLayout>

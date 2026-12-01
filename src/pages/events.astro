@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import { formatDescription } from '../utils';
+import events from '../data/events.json';
+const sorted = [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+---
+<BaseLayout title="Kegiatan — REKAT K7" active="events" description="Agenda dan kegiatan Remaja Katolik Katedral Jakarta.">
+  <section class="page-hero wrap"><div class="section-kicker">AGENDA & KEBERSAMAAN</div><h1>Ada ruang untuk<br /><em>kita bertemu.</em></h1><p>Kabar kegiatan dan momen kebersamaan REKAT K7. Sampai jumpa di kegiatan berikutnya!</p><span class="page-emoji-space" aria-hidden="true"></span></section>
+  <section class="events-page section-pad wrap"><div class="section-kicker">CATAT TANGGALNYA</div>
+    {sorted.length ? <div class="agenda-list">{sorted.map((event) => <article class="agenda-row"><span class="agenda-date">{new Date(`${event.date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })}</span><div class="agenda-title-wrap"><h2 class="agenda-title">{event.title}</h2><div class="event-description" set:html={formatDescription(event.description)}></div></div><span class="agenda-place">{event.time && <small>{event.time}</small>}<span>{event.location}</span></span>{event.registrationUrl ? <a class="agenda-arrow" href={event.registrationUrl} aria-label={`Info ${event.title}`}><ArrowUpRight /></a> : <span class="agenda-arrow"></span>}</article>)}</div> : <div class="events-empty"><span class="empty-spark"></span><h2>Kegiatan berikutnya<br /><em>sedang disiapkan.</em></h2><p>Belum ada agenda yang diumumkan. Cek kembali nanti—semoga kita bisa bertemu segera.</p><a class="under-link" href="/contact/">Tanya kabar kami <ArrowUpRight /></a></div>}
+    <p class="editor-note">Untuk menambahkan agenda, isi <code>src/data/events.json</code>.</p>
+  </section>
+</BaseLayout>

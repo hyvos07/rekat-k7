@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import site from '../data/site.json';
+---
+<BaseLayout title="Tentang REKAT K7 — Bertumbuh bersama" active="about" description="Kenali REKAT K7, komunitas Remaja Katolik Katedral Jakarta.">
+  <section class="page-hero wrap"><div class="section-kicker">TENTANG KAMI</div><h1>Iman terasa lebih dekat<br /><em>saat dijalani bersama.</em></h1><p>REKAT K7, komunitas {site.fullName}, adalah ruang untuk hadir, saling mengenal, dan bertumbuh dalam iman.</p><span class="page-emoji-space" aria-hidden="true"></span></section>
+  <section class="about-photo-band"><img src="/assets/photos/IMG_6801.JPG" alt="Remaja mengikuti kegiatan bersama di dalam ruangan." loading="lazy" /></section>
+  <section class="about-values section-pad wrap"><div class="section-kicker">YANG KAMI HIDUPI</div><div class="values-list"><article><div><h2>Berjalan bersama</h2><p>Menjadi teman seperjalanan yang saling menyambut, mendengarkan, dan menguatkan.</p></div><ArrowUpRight /></article><article><div><h2>Bertumbuh dalam iman</h2><p>Mencari makna dalam doa, kebersamaan, dan cara kami hadir bagi sesama.</p></div><ArrowUpRight /></article><article><div><h2>Melayani dengan sukacita</h2><p>Membawa kepedulian ke dalam hal-hal sederhana yang bisa kami lakukan bersama.</p></div><ArrowUpRight /></article></div></section>
+  <section class="about-invite"><div class="wrap about-invite-inner"><span class="eyebrow">SEDANG MENCARI KOMUNITAS?</span><h2>Kenalan dulu.<br /><em>Langkah lainnya menyusul.</em></h2><a class="button button-primary" href="/contact/">Hubungi kami <ArrowUpRight /></a></div></section>
+</BaseLayout>
