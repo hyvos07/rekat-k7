@@ -4,9 +4,9 @@ import ArrowUpRight from '../components/ArrowUpRight.astro';
 import photos from '../data/gallery.json';
 ---
 <BaseLayout title="Galeri — REKAT K7" active="gallery" description="Potongan momen dan kebersamaan REKAT K7.">
-  <section class="page-hero wrap gallery-hero"><div class="section-kicker">ALBUM KEBERSAMAAN</div><h1>Sedikit momen,<br /><em>banyak cerita.</em></h1><p>Potongan waktu yang kami jalani bersama. Cerita di balik setiap foto akan segera menyusul.</p><span class="page-emoji-space" aria-hidden="true">📸</span></section>
+  <section class="page-hero wrap gallery-hero"><div class="section-kicker">OUR MOMENTS TOGETHER</div><h1>Sedikit momen,<br /><em>banyak cerita.</em></h1><p>Cerita kami yang diabadikan lewat foto.</p><span class="page-emoji-space" aria-hidden="true">📸</span></section>
   <section class="gallery-section wrap">
-    <div class="filter-row" role="group" aria-label="Filter foto"><button class="filter-button is-selected" data-filter="semua">Semua <span>{photos.length}</span></button><button class="filter-button" data-filter="kebersamaan">Kebersamaan</button></div>
+    <div class="filter-row" role="group" aria-label="Filter foto"><button class="filter-button is-selected" data-filter="semua">Semua <span>{photos.length}</span></button><button class="filter-button" data-filter="internal">Kegiatan Internal</button><button class="filter-button" data-filter="eksternal">Kegiatan Eksternal</button></div>
     <div class="gallery-grid">
       {photos.map((photo, i) => <article class:list={["gallery-item", `gallery-item-${(i % 4) + 1}`]} data-gallery-item data-category={photo.category}>
         <button class="gallery-image-button" data-lightbox-src={photo.src} data-lightbox-alt={photo.alt} aria-label={`Perbesar foto ${photo.title || photo.alt}`}><img src={photo.src} alt={photo.alt} loading="lazy" /><span class="gallery-zoom"><ArrowUpRight /></span></button>

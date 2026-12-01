@@ -1267,13 +1267,13 @@ body:not([data-page="home"]) .site-footer {
 .gallery-hero > .page-emoji-space {
     position: absolute;
     z-index: 0;
-    top: 45%;
+    top: 46%;
     right: 9%;
     display: block;
     width: auto;
     height: auto;
     color: initial;
-    font-size: clamp(72px, 9vw, 116px);
+    font-size: clamp(54px, 6.75vw, 87px);
     line-height: 1;
     filter: drop-shadow(0 14px 12px rgba(53, 39, 24, .18));
     pointer-events: none;
@@ -1281,8 +1281,13 @@ body:not([data-page="home"]) .site-footer {
 }
 
 @keyframes gallery-camera-float {
+    0%, 100% { transform: translateY(-50%) rotate(7deg); }
+    50% { transform: translateY(calc(-50% - 8px)) rotate(1deg); }
+}
+
+@keyframes gallery-camera-float-mobile {
     0%, 100% { transform: translateY(0) rotate(7deg); }
-    50% { transform: translateY(-12px) rotate(1deg); }
+    50% { transform: translateY(-6px) rotate(1deg); }
 }
 
 .gallery-section {
@@ -2123,13 +2128,15 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .gallery-hero > .page-emoji-space {
-        top: 18px;
-        right: 4px;
+        position: static;
+        align-self: flex-start;
+        order: 0;
         flex: 0 0 auto;
         width: auto;
         height: auto;
-        margin: 0;
+        margin: 0 0 24px;
         font-size: 46px;
+        animation-name: gallery-camera-float-mobile;
     }
 
     .page-hero > .section-kicker { order: 1; }
