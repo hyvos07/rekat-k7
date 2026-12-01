@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArrowUpRight from "../components/ArrowUpRight.astro";
 import PhotoShuffle from "../components/PhotoShuffle.astro";
-import { formatDescription } from "../utils";
+import site from "../data/site.json";
 import photos from "../data/gallery.json";
 import events from "../data/events.json";
 import news from "../data/news.json";
@@ -23,7 +23,6 @@ const upcoming = (
     time?: string;
     title: string;
     location: string;
-    description?: string;
     image?: string;
     registrationUrl?: string;
   }>
@@ -91,7 +90,7 @@ const moments = [
   <section id="cerita" class="intro-section section-pad wrap" data-reveal>
     <div class="intro-copy">
       <h2>
-        REKAT itu apa sih? 🤔
+        Apa itu REKAT? 🤔
       </h2>
       <p class="intro-lead">
         REKAT Katedral Jakarta adalah komunitas remaja yang bertumbuh bersama dalam iman, saling mengenal, dan melayani terkhususnya di lingkungan Gereja Katolik.
@@ -144,7 +143,7 @@ const moments = [
     <div class="agenda-layout has-poster">
       <a
         class="agenda-poster"
-        href={upcoming[0]?.registrationUrl || "/events/"}
+        href={upcoming[0]?.registrationUrl || "#agenda"}
         aria-label={
           upcoming[0]?.image
             ? `Lihat poster ${upcoming[0].title}`
@@ -172,10 +171,11 @@ const moments = [
               {upcoming[0].time && <span class="agenda-event-time">{upcoming[0].time}</span>}
               <span class="agenda-event-location">{upcoming[0].location}</span>
             </div>
+            {upcoming[0].registrationUrl && <a class="agenda-register-link" href={upcoming[0].registrationUrl} target="_blank" rel="noreferrer">Daftar kegiatan <ArrowUpRight /></a>}
             {upcoming.slice(1).map((event) => (
               <a
                 class="agenda-next-event"
-                href={event.registrationUrl || "/events/"}
+                href={event.registrationUrl || "#agenda"}
               >
                 <span>
                   {new Date(`${event.date}T00:00:00`).toLocaleDateString(
@@ -199,9 +199,6 @@ const moments = [
         )}
       </div>
     </div>
-    <a class="button button-primary agenda-all-button" href="/events/">
-      Kegiatan lainnya <ArrowUpRight />
-    </a>
   </section>
 
   <section class="reflection-section">
@@ -236,56 +233,39 @@ const moments = [
             <br />
             <em>bersama.</em>
           </h2>
-          <a class="button button-primary" href="/contact/">
-            Ikuti perjalanan kami <ArrowUpRight />
-          </a>
         </>
       )}
     </div>
   </section>
 
-  <section class="visit-section section-pad wrap" data-reveal>
-    <div class="visit-copy">
-      <h2>
-        Ikuti kegiatan
-        <br />
-        kami di <em>Katedral</em>
-      </h2>
-      <p>
-        Perhatikan info lebih lanjut terkait tempat pertemuan di halaman <a href="/events/">Kegiatan</a>.
-      </p>
-      <a
-        class="button button-primary"
-        href="https://maps.google.com/?q=Katedral+Jakarta"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Cari di Google Maps <ArrowUpRight />
-      </a>
-    </div>
-    <div class="map-wrap">
-      <iframe
-        title="Peta lokasi Gereja Katedral Jakarta"
-        src="https://maps.google.com/maps?q=Gereja%20Katedral%20Jakarta&t=&z=15&ie=UTF8&iwloc=&output=embed"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>
-    </div>
-  </section>
-
-  <section class="closing-band">
+  <section class="closing-band" aria-labelledby="closing-title">
     <div class="wrap closing-inner">
       <div class="closing-copy">
-        <h2><em>But wait,</em> REKAT itu apa sih? </h2>
-        <p>Temukan cerita, dan perjalanan iman yang kami jalani bersama.</p>
+        <!-- <div class="section-kicker">TEMUKAN KAMI</div> -->
+        <h2 id="closing-title">Temui kami di <em>Katedral.</em></h2>
+        <div class="visit-address">
+          <strong>Gereja Katedral Jakarta</strong>
+          <span>Jl. Katedral No. 7B, Pasar Baru,<br />Jakarta Pusat (10710)</span>
+        </div>
+        <div class="contact-socials" aria-label="Hubungi REKAT K7">
+          <a class="contact-social contact-social-whatsapp" href={site.whatsapp} target="_blank" rel="noreferrer" aria-label="Hubungi REKAT K7 di WhatsApp">
+            <svg class="social-logo" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M16.04 3.2a12.66 12.66 0 0 0-10.8 19.26L3.5 28.8l6.5-1.7a12.67 12.67 0 1 0 6.04-23.9Zm0 23.14c-1.9 0-3.75-.5-5.37-1.46l-.38-.22-3.86 1.02 1.03-3.76-.25-.39A10.42 10.42 0 1 1 16.04 26.34Zm5.72-7.81c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.2.31-.81 1.02-.99 1.23-.18.2-.37.23-.68.08-.31-.16-1.31-.49-2.49-1.54-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.13-.63.14-.13.31-.36.46-.54.16-.18.21-.31.31-.52.1-.2.06-.39-.02-.54-.08-.16-.71-1.72-.97-2.35-.25-.61-.51-.53-.71-.54l-.61-.01c-.21 0-.54.08-.82.39-.28.31-1.07 1.05-1.07 2.56s1.1 2.97 1.25 3.18c.16.2 2.17 3.32 5.25 4.65.73.31 1.3.5 1.74.64.73.23 1.4.2 1.93.12.59-.09 1.85-.76 2.1-1.49.26-.74.26-1.36.18-1.49-.08-.13-.28-.21-.59-.36Z" /></svg>
+            <span><strong>WhatsApp</strong><small>+62 889 0206 8861</small></span><ArrowUpRight class="social-arrow" />
+          </a>
+          <a class="contact-social contact-social-instagram" href={site.instagram} target="_blank" rel="noreferrer" aria-label="Ikuti REKAT K7 di Instagram, @rekat.katedraljkt">
+            <svg class="social-logo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" /></svg>
+            <span><strong>Instagram</strong><small>@rekat.katedraljkt</small></span><ArrowUpRight class="social-arrow" />
+          </a>
+        </div>
       </div>
-      <a class="button button-light" href="/about/">Jelajahi cerita kami <ArrowUpRight /></a>
+      <div class="map-wrap closing-map">
+        <iframe
+          title="Peta lokasi Gereja Katedral Jakarta"
+          src="https://maps.google.com/maps?q=Gereja%20Katedral%20Jakarta&t=&z=15&ie=UTF8&iwloc=&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
     </div>
   </section>
-<script>
-  document.querySelector<HTMLAnchorElement>('[data-scroll-to="cerita"]')?.addEventListener('click', (event) => {
-    event.preventDefault();
-    document.getElementById('cerita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-</script>
 </BaseLayout>

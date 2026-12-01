@@ -3,11 +3,13 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { ClientRouter } from 'astro:transitions';
 const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di sekitar Katedral Jakarta untuk bertumbuh, melayani, dan berjalan bersama.', active = 'home' } = Astro.props;
 ---
 <!doctype html>
 <html lang="id">
   <head>
+    <ClientRouter />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fffdf9" />
@@ -25,6 +27,24 @@ const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di
     <Footer />
     <WhatsAppButton />
     <script>
+      const syncNavigation = () => {
+        const menu = document.querySelector<HTMLElement>('[data-menu]');
+        if (!menu) return;
+        const active = window.location.pathname.startsWith('/gallery') ? 'gallery' : 'home';
+        menu.dataset.active = active;
+        menu.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
+          const isActive = link.classList.contains(`nav-link-${active}`);
+          link.classList.toggle('is-active', isActive);
+          if (isActive) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        });
+        const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+        menu.classList.remove('is-open');
+        menuButton?.setAttribute('aria-expanded', 'false');
+      };
+      syncNavigation();
+      document.addEventListener('astro:after-swap', syncNavigation);
+
       const menuButton = document.querySelector('[data-menu-button]');
       const menu = document.querySelector('[data-menu]');
       menuButton?.addEventListener('click', () => {
@@ -37,45 +57,62 @@ const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di
         menuButton?.setAttribute('aria-expanded', 'false');
       }));
 
-      const slides = [...document.querySelectorAll('[data-hero-slide]')];
-      const slideNumber = document.querySelector('[data-hero-current]');
-      if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        let current = 0;
-        window.setInterval(() => {
-          slides[current].classList.remove('is-active');
-          current = (current + 1) % slides.length;
-          slides[current].classList.add('is-active');
-          if (slideNumber) slideNumber.textContent = String(current + 1).padStart(2, '0');
-        }, 6500);
-      }
+      let heroTimer: number | undefined;
+      let revealObserver: IntersectionObserver | undefined;
+      const initPage = () => {
+        if (heroTimer) window.clearInterval(heroTimer);
+        revealObserver?.disconnect();
 
-      const filterButtons = document.querySelectorAll('[data-filter]');
-      filterButtons.forEach((button) => button.addEventListener('click', () => {
-        const filter = button.getAttribute('data-filter');
-        filterButtons.forEach((item) => item.classList.toggle('is-selected', item === button));
-        document.querySelectorAll<HTMLElement>('[data-gallery-item]').forEach((item) => {
-          item.hidden = filter !== 'semua' && item.getAttribute('data-category') !== filter;
-        });
-      }));
+        const slides = [...document.querySelectorAll<HTMLElement>('[data-hero-slide]')];
+        const slideNumber = document.querySelector('[data-hero-current]');
+        if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          let current = 0;
+          heroTimer = window.setInterval(() => {
+            slides[current].classList.remove('is-active');
+            current = (current + 1) % slides.length;
+            slides[current].classList.add('is-active');
+            if (slideNumber) slideNumber.textContent = String(current + 1).padStart(2, '0');
+          }, 6500);
+        }
 
-      const lightbox = document.querySelector<HTMLDialogElement>('[data-lightbox]');
-      const lightboxImage = lightbox?.querySelector('img');
-      document.querySelectorAll('[data-lightbox-src]').forEach((button) => button.addEventListener('click', () => {
-        if (!lightbox || !lightboxImage) return;
-        lightboxImage.src = button.getAttribute('data-lightbox-src') || '';
-        lightboxImage.alt = button.getAttribute('data-lightbox-alt') || '';
-        lightbox.showModal();
-      }));
-      lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
-      lightbox?.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+        const filterButtons = document.querySelectorAll('[data-filter]');
+        filterButtons.forEach((button) => button.addEventListener('click', () => {
+          const filter = button.getAttribute('data-filter');
+          filterButtons.forEach((item) => item.classList.toggle('is-selected', item === button));
+          document.querySelectorAll<HTMLElement>('[data-gallery-item]').forEach((item) => {
+            item.hidden = filter !== 'semua' && item.getAttribute('data-category') !== filter;
+          });
+        }));
 
-      const revealItems = document.querySelectorAll('[data-reveal]');
-      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-        }), { threshold: 0.08, rootMargin: '0px 0px -18% 0px' });
-        revealItems.forEach((item) => observer.observe(item));
-      } else revealItems.forEach((item) => item.classList.add('is-visible'));
+        const lightbox = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+        const lightboxImage = lightbox?.querySelector('img');
+        document.querySelectorAll('[data-lightbox-src]').forEach((button) => button.addEventListener('click', () => {
+          if (!lightbox || !lightboxImage) return;
+          lightboxImage.src = button.getAttribute('data-lightbox-src') || '';
+          lightboxImage.alt = button.getAttribute('data-lightbox-alt') || '';
+          lightbox.showModal();
+        }));
+        lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
+        lightbox?.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+
+        const revealItems = document.querySelectorAll('[data-reveal]');
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver?.unobserve(entry.target); }
+          }), { threshold: 0.08, rootMargin: '0px 0px -18% 0px' });
+          revealItems.forEach((item) => revealObserver?.observe(item));
+        } else revealItems.forEach((item) => item.classList.add('is-visible'));
+      };
+      document.addEventListener('astro:page-load', initPage);
+      initPage();
+
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const scrollLink = event.target.closest<HTMLAnchorElement>('[data-scroll-to="cerita"]');
+        if (!scrollLink) return;
+        event.preventDefault();
+        document.getElementById('cerita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     </script>
   </body>
 </html>

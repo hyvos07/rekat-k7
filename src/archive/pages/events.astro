@@ -1,8 +1,8 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ArrowUpRight from '../components/ArrowUpRight.astro';
-import { formatDescription } from '../utils';
-import events from '../data/events.json';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArrowUpRight from '../../components/ArrowUpRight.astro';
+import { formatDescription } from '../../utils';
+import events from '../../data/events.json';
 const sorted = [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 ---
 <BaseLayout title="Kegiatan — REKAT K7" active="events" description="Agenda dan kegiatan Remaja Katolik Katedral Jakarta.">

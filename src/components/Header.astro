@@ -1,15 +1,13 @@
 ---
+import photos from '../data/gallery.json';
 import ArrowUpRight from './ArrowUpRight.astro';
 const { active = 'home' } = Astro.props;
 const links = [
   { href: '/', label: 'Beranda', key: 'home' },
-  { href: '/about/', label: 'Tentang', key: 'about' },
-  { href: '/events/', label: 'Kegiatan', key: 'events' },
   { href: '/gallery/', label: 'Galeri', key: 'gallery' },
-  { href: '/contact/', label: 'Kontak', key: 'contact' },
 ];
 ---
-<header class="site-header">
+<header class="site-header" transition:persist>
   <div class="nav-shell">
     <a class="brand" href="/" aria-label="REKAT K7 — Beranda">
       <img class="brand-logo" src="/assets/rekat-logo.png" alt="" width="48" height="48" />
@@ -18,9 +16,17 @@ const links = [
     <button class="menu-button" data-menu-button aria-expanded="false" aria-controls="site-menu" aria-label="Buka menu">
       <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
     </button>
-    <nav id="site-menu" class="site-nav" data-menu aria-label="Navigasi utama">
-      {links.map((link) => <a href={link.href} class:list={[{ 'is-active': active === link.key }]} aria-current={active === link.key ? 'page' : undefined}>{link.label}</a>)}
-      <a class="nav-cta" href="/contact/">Join REKAT<ArrowUpRight /></a>
+    <nav id="site-menu" class="site-nav" data-menu data-active={active} aria-label="Navigasi utama">
+      <span class="nav-switch-thumb" aria-hidden="true"></span>
+      {links.map((link) => (
+        <a href={link.href} class:list={["nav-link", `nav-link-${link.key}`, { 'is-active': active === link.key }]} aria-current={active === link.key ? 'page' : undefined}>
+          {link.key === 'home' ? (
+            <span class="nav-link-copy"><strong>{link.label}</strong></span>
+          ) : (
+            <><span class="nav-gallery-stack" aria-hidden="true">{photos.slice(0, 3).map((photo) => <img src={photo.src} alt="" />)}</span><span class="nav-link-copy"><strong>{link.label}</strong></span><ArrowUpRight class="nav-gallery-arrow" /></>
+          )}
+        </a>
+      ))}
     </nav>
   </div>
 </header>
