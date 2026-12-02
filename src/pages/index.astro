@@ -3,51 +3,64 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ArrowUpRight from "../components/ArrowUpRight.astro";
 import PhotoShuffle from "../components/PhotoShuffle.astro";
 import site from "../data/site.json";
-import photos from "../data/gallery.json";
+import { photos } from "../data/photos";
 import events from "../data/events.json";
 import news from "../data/news.json";
-const featured = photos.slice(0, 3);
-const reflectionPhotos = [
-  photos[0],
-  photos[1],
-  photos[2],
-  photos[3],
-  photos[0],
-  photos[2],
-  photos[1],
+const photoById = (id: string) => photos.find((photo) => photo.id === id)!;
+const heroPhotoIds = [
+  "20250223_Kegiatan Rutin BIR 2025",
+  "20260920_Bulan Kitab Suci Nasional 2026",
+  "20250525_Kunjungan ke Biara Budi Mulia",
 ];
-const upcoming = (
-  events as Array<{
-    isUpcoming?: boolean;
-    date: string;
-    time?: string;
-    title: string;
-    location: string;
-    image?: string;
-    registrationUrl?: string;
-  }>
-)
-  .filter((event) => event.isUpcoming)
-  .slice(0, 2);
-const agendaPosterSrc = upcoming[0]?.image || "/assets/katedral.png";
-const agendaPosterAlt = upcoming[0]?.image
-  ? `Poster ${upcoming[0].title}`
+const momentPhotoIds = [
+  "20250315_Bakti Sosial Paskah BIR",
+  "20250426_Eggventure Paskah BIR",
+  "20251005_BIR Anti Perundungan by UNTAR",
+];
+const featured = heroPhotoIds.map(photoById);
+const momentPhotos = momentPhotoIds.map(photoById);
+const homepageUsedIds = new Set([...heroPhotoIds, ...momentPhotoIds]);
+const polaroidPhotos = photos.filter((photo) => !homepageUsedIds.has(photo.id)).slice(0, 3);
+polaroidPhotos.forEach((photo) => homepageUsedIds.add(photo.id));
+const reflectionPhotos = photos.filter((photo) => !homepageUsedIds.has(photo.id) && photo.width >= photo.height);
+type Event = {
+  createdAt?: string | null;
+  isUpcoming?: boolean | null;
+  date?: string | null;
+  time?: string | null;
+  title?: string | null;
+  location?: string | null;
+  image?: string | null;
+  registrationUrl?: string | null;
+};
+const hasValue = (value?: string | null) => Boolean(value?.trim());
+const latestEvent = ([...(events as Event[])]).sort((a, b) => {
+  const createdAt = (value?: string | null) => value ? new Date(value).getTime() || 0 : 0;
+  return createdAt(b.createdAt) - createdAt(a.createdAt);
+})[0];
+const hasEventData = Boolean(latestEvent && [
+  latestEvent.title,
+  latestEvent.date,
+  latestEvent.time,
+  latestEvent.location,
+  latestEvent.image,
+  latestEvent.registrationUrl,
+].some(hasValue));
+const hasTitle = hasValue(latestEvent?.title);
+const hasDateAndTime = hasValue(latestEvent?.date) && hasValue(latestEvent?.time);
+const hasPlaceAndLink = Boolean(
+  latestEvent && !latestEvent.isUpcoming && hasValue(latestEvent.location) && hasValue(latestEvent.registrationUrl),
+);
+const agendaPosterSrc = hasValue(latestEvent?.image) ? latestEvent!.image! : undefined;
+const agendaPosterAlt = hasTitle
+  ? `Poster ${latestEvent?.title}`
   : "Poster acara REKAT K7 di Katedral Jakarta.";
 const articles = news as Array<{
   title: string;
   excerpt: string;
   contentUrl: string;
 }>;
-const moments = [
-  { ...photos[0], date: "" },
-  {
-    ...photos[1],
-    src: "/assets/katedral.png",
-    alt: "Katedral Jakarta.",
-    date: "",
-  },
-  { ...photos[2], date: "" },
-];
+const moments = momentPhotos;
 ---
 
 <BaseLayout active="home">
@@ -93,10 +106,30 @@ const moments = [
         Apa itu REKAT? 🤔
       </h2>
       <p class="intro-lead">
-        REKAT Katedral Jakarta adalah komunitas remaja yang bertumbuh bersama dalam iman, saling mengenal, dan melayani terkhususnya di lingkungan Gereja Katolik.
+        REKAT Katedral Jakarta adalah komunitas remaja umur 10-15 tahun yang berkumpul bersama dalam iman, saling mengenal, dan melayani terkhususnya di lingkungan Gereja Katolik.
       </p>
     </div>
-    <PhotoShuffle photos={featured} />
+    <PhotoShuffle photos={polaroidPhotos} />
+    <div class="faq-notes" aria-label="Pertanyaan tentang REKAT">
+      <article class="faq-note faq-note-sun">
+        <div class="faq-note-content">
+          <h3>Usia berapa yang bisa ikut?</h3>
+          <p>REKAT terbuka untuk kamu yang berusia 10-15 tahun, setelah Komuni Pertama hingga sebelum SMA.</p>
+        </div>
+      </article>
+      <article class="faq-note faq-note-blue">
+        <div class="faq-note-content">
+          <h3>Belum Komuni Pertama/sedang Katekumen?</h3>
+          <p>Boleh kok! Selama usiamu sesuai, kamu boleh ikut kegiatan REKAT.</p>
+        </div>
+      </article>
+      <article class="faq-note faq-note-red">
+        <div class="faq-note-content">
+          <h3>Bukan dari Paroki Katedral?</h3>
+          <p>Boleh banget. REKAT menyambut remaja Katolik dari Paroki Katedral maupun paroki lain.</p>
+        </div>
+      </article>
+    </div>
   </section>
 
   <section class="moments-section section-pad">
@@ -140,61 +173,50 @@ const moments = [
         <h2>Acara selanjutnya menantimu.</h2>
       </div>
     </div>
-    <div class="agenda-layout has-poster">
-      <a
-        class="agenda-poster"
-        href={upcoming[0]?.registrationUrl || "#agenda"}
-        aria-label={
-          upcoming[0]?.image
-            ? `Lihat poster ${upcoming[0].title}`
-            : "Lihat agenda REKAT K7"
-        }
-      >
-        <img src={agendaPosterSrc} alt={agendaPosterAlt} loading="lazy" />
-      </a>
+    <div class:list={["agenda-layout", { "has-poster": Boolean(agendaPosterSrc) }]}>
+      {agendaPosterSrc && (hasPlaceAndLink ? (
+        <a class="agenda-poster" href={latestEvent?.registrationUrl || undefined} target="_blank" rel="noreferrer" aria-label={`Daftar ${latestEvent?.title || "kegiatan REKAT K7"}`}>
+          <img src={agendaPosterSrc} alt={agendaPosterAlt} loading="lazy" />
+        </a>
+      ) : (
+        <div class="agenda-poster">
+          <img src={agendaPosterSrc} alt={agendaPosterAlt} loading="lazy" />
+        </div>
+      ))}
       <div class="agenda-content">
-        {upcoming.length ? (
+        {hasEventData ? (
           <div class="agenda-feature">
-            <h3 class="agenda-feature-title">{upcoming[0].title}</h3>
-            <div class="agenda-feature-meta">
-              <time class="agenda-event-date">
-                {new Date(`${upcoming[0].date}T00:00:00`).toLocaleDateString(
-                  "id-ID",
-                  {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  },
+            {hasTitle && <h3 class="agenda-feature-title">{latestEvent?.title}</h3>}
+            {hasTitle && (
+              <div class="agenda-feature-meta">
+                {hasDateAndTime && (
+                  <>
+                    <time class="agenda-event-date">
+                      {new Date(`${latestEvent?.date}T00:00:00`).toLocaleDateString("id-ID", {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </time>
+                    <span class="agenda-event-time">{latestEvent?.time}</span>
+                  </>
                 )}
-              </time>
-              {upcoming[0].time && <span class="agenda-event-time">{upcoming[0].time}</span>}
-              <span class="agenda-event-location">{upcoming[0].location}</span>
-            </div>
-            {upcoming[0].registrationUrl && <a class="agenda-register-link" href={upcoming[0].registrationUrl} target="_blank" rel="noreferrer">Daftar kegiatan <ArrowUpRight /></a>}
-            {upcoming.slice(1).map((event) => (
-              <a
-                class="agenda-next-event"
-                href={event.registrationUrl || "#agenda"}
-              >
-                <span>
-                  {new Date(`${event.date}T00:00:00`).toLocaleDateString(
-                    "id-ID",
-                    { day: "numeric", month: "short" },
-                  )}
-                </span>
-                <strong>{event.title}</strong>
-                <ArrowUpRight />
-              </a>
-            ))}
+                {hasPlaceAndLink
+                  ? <span class="agenda-event-location">{latestEvent?.location}</span>
+                  : <span class="agenda-event-tba">TBA</span>}
+              </div>
+            )}
+            {hasTitle && hasPlaceAndLink ? (
+              <a class="agenda-register-link" href={latestEvent?.registrationUrl || undefined} target="_blank" rel="noreferrer">Daftar kegiatan <ArrowUpRight /></a>
+            ) : hasTitle ? (
+              <button class="agenda-register-link is-disabled" type="button" disabled>Daftar kegiatan <ArrowUpRight /></button>
+            ) : null}
           </div>
         ) : (
           <div class="agenda-feature is-placeholder">
-            <h3 class="agenda-feature-title">Kegiatan baru segera hadir.</h3>
-            <p class="agenda-feature-description">
-              Informasi kegiatan, tanggal, dan detail lainnya akan diumumkan di
-              sini. Sampai jumpa di agenda berikutnya!
-            </p>
+            <h3 class="agenda-feature-title">Tunggu kabar selanjutnya ya!</h3>
+            <p class="agenda-fallback-subtitle">Kita akan info secepatnya di Instagram/Grup WhatsApp.</p>
           </div>
         )}
       </div>

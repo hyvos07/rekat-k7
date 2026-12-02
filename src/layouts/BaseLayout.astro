@@ -59,9 +59,42 @@ const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di
 
       let heroTimer: number | undefined;
       let revealObserver: IntersectionObserver | undefined;
+      let galleryResizeTimer: number | undefined;
+      const layoutGallery = () => {
+        const grid = document.querySelector<HTMLElement>('[data-gallery-grid]');
+        if (!grid) return;
+        const columnsCount = window.innerWidth <= 767 ? 1 : window.innerWidth <= 1023 ? 2 : 3;
+        if (Number(grid.dataset.columns) === columnsCount) return;
+        const items = [...grid.querySelectorAll<HTMLElement>('[data-gallery-item]')]
+          .sort((a, b) => Number(a.dataset.galleryOrder) - Number(b.dataset.galleryOrder));
+        const columns = Array.from({ length: columnsCount }, () => {
+          const column = document.createElement('div');
+          column.className = 'gallery-column';
+          return column;
+        });
+        const gap = Number.parseFloat(getComputedStyle(grid).columnGap) || 0;
+        const columnWidth = (grid.clientWidth - gap * (columnsCount - 1)) / columnsCount;
+        const heights = columns.map(() => 0);
+
+        items.forEach((item) => {
+          const shortest = heights.indexOf(Math.min(...heights));
+          const image = item.querySelector<HTMLImageElement>('img');
+          const aspectRatio = Number(image?.getAttribute('height')) / Number(image?.getAttribute('width')) || 0.75;
+          columns[shortest].append(item);
+          heights[shortest] += columnWidth * aspectRatio + gap;
+        });
+        grid.replaceChildren(...columns);
+        grid.dataset.columns = String(columnsCount);
+      };
+      window.addEventListener('resize', () => {
+        window.clearTimeout(galleryResizeTimer);
+        galleryResizeTimer = window.setTimeout(() => { void layoutGallery(); }, 120);
+      });
+
       const initPage = () => {
         if (heroTimer) window.clearInterval(heroTimer);
         revealObserver?.disconnect();
+        layoutGallery();
 
         const slides = [...document.querySelectorAll<HTMLElement>('[data-hero-slide]')];
         const slideNumber = document.querySelector('[data-hero-current]');
@@ -84,16 +117,17 @@ const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di
           });
         }));
 
-        const lightbox = document.querySelector<HTMLDialogElement>('[data-lightbox]');
-        const lightboxImage = lightbox?.querySelector('img');
-        document.querySelectorAll('[data-lightbox-src]').forEach((button) => button.addEventListener('click', () => {
-          if (!lightbox || !lightboxImage) return;
-          lightboxImage.src = button.getAttribute('data-lightbox-src') || '';
-          lightboxImage.alt = button.getAttribute('data-lightbox-alt') || '';
-          lightbox.showModal();
-        }));
-        lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
-        lightbox?.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+        const pagination = document.querySelector<HTMLElement>('[data-gallery-pagination]');
+        const moreButton = pagination?.querySelector<HTMLButtonElement>('[data-gallery-more]');
+        moreButton?.addEventListener('click', () => {
+          const items = [...document.querySelectorAll<HTMLElement>('[data-gallery-item]')]
+            .sort((a, b) => Number(a.dataset.galleryOrder) - Number(b.dataset.galleryOrder));
+          const current = items.filter((item) => !item.hidden).length;
+          const pageSize = Number(pagination?.dataset.pageSize || 10);
+          items.slice(current, current + pageSize).forEach((item) => { item.hidden = false; });
+          const shown = Math.min(current + pageSize, items.length);
+          moreButton.hidden = shown >= items.length;
+        });
 
         const revealItems = document.querySelectorAll('[data-reveal]');
         if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
