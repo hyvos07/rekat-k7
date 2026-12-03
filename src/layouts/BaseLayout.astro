@@ -4,7 +4,31 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { ClientRouter } from 'astro:transitions';
-const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di sekitar Katedral Jakarta untuk bertumbuh, melayani, dan berjalan bersama.', active = 'home' } = Astro.props;
+const {
+  title = 'REKAT K7 | Remaja Katolik Katedral Jakarta',
+  description = 'REKAT K7 adalah komunitas remaja Katolik Katedral Jakarta sebagai wadah untuk bertumbuh dalam iman, membangun persahabatan, dan melayani bersama.',
+  active = 'home',
+  shareImage = '/assets/rekat-share.jpg',
+} = Astro.props;
+const siteURL = Astro.site ?? Astro.url;
+const canonicalURL = new URL(Astro.url.pathname, siteURL).toString();
+const shareImageURL = shareImage ? new URL(shareImage, siteURL).toString() : undefined;
+const organizationData = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Remaja Katolik Katedral Jakarta',
+  alternateName: 'REKAT K7',
+  url: new URL('/', siteURL).toString(),
+  logo: new URL('/assets/rekat-logo.webp', siteURL).toString(),
+  sameAs: ['https://www.instagram.com/rekat.katedraljkt/'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Jl. Katedral No. 7B, Pasar Baru',
+    addressLocality: 'Jakarta Pusat',
+    postalCode: '10710',
+    addressCountry: 'ID',
+  },
+};
 ---
 <!doctype html>
 <html lang="id">
@@ -14,10 +38,22 @@ const { title = 'Remaja Katolik K7', description = 'Rumah bagi remaja Katolik di
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fffdf9" />
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="REKAT K7" />
+    <meta property="og:locale" content="id_ID" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/png" href="/assets/rekat-favicon.png" sizes="128x128" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:url" content={canonicalURL} />
+    {shareImageURL && <meta property="og:image" content={shareImageURL} />}
+    <meta name="twitter:card" content={shareImageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {shareImageURL && <meta name="twitter:image" content={shareImageURL} />}
+    <script type="application/ld+json" set:html={JSON.stringify(organizationData)} />
     <title>{title}</title>
   </head>
   <body data-page={active}>

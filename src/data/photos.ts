@@ -16,6 +16,37 @@ export type LocalPhoto = {
 function dimensions(file: string) {
   const data = readFileSync(path.join(photoDirectory, file));
 
+  if (data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP') {
+    let offset = 12;
+    while (offset + 8 <= data.length) {
+      const chunk = data.toString('ascii', offset, offset + 4);
+      const payload = offset + 8;
+      const chunkSize = data.readUInt32LE(offset + 4);
+
+      if (chunk === 'VP8X' && chunkSize >= 10) {
+        const width = 1 + data.readUIntLE(payload + 4, 3);
+        const height = 1 + data.readUIntLE(payload + 7, 3);
+        return { width, height };
+      }
+
+      if (chunk === 'VP8 ' && chunkSize >= 10) {
+        const width = data.readUInt16LE(payload + 6) & 0x3fff;
+        const height = data.readUInt16LE(payload + 8) & 0x3fff;
+        if (width && height) return { width, height };
+      }
+
+      if (chunk === 'VP8L' && chunkSize >= 5 && data[payload] === 0x2f) {
+        const bits = data.readUInt32LE(payload + 1);
+        return {
+          width: 1 + (bits & 0x3fff),
+          height: 1 + ((bits >>> 14) & 0x3fff),
+        };
+      }
+
+      offset = payload + chunkSize + (chunkSize % 2);
+    }
+  }
+
   if (data.toString('ascii', 1, 4) === 'PNG') {
     return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
   }

@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://rekatk7.dnlmn.dev/sitemap-index.xml

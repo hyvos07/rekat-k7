@@ -1,0 +1,265 @@
+---
+import ArrowUpRight from './ArrowUpRight.astro';
+
+type EventRecord = {
+  createdAt?: string | null;
+  title?: string | null;
+  date?: string | null;
+  time?: string | null;
+  location?: string | null;
+  description?: string | null;
+  image?: string | null;
+  category?: string | null;
+  registrationUrl?: string | null;
+};
+
+const { events = [] } = Astro.props as { events?: EventRecord[] };
+const latestEvent = [...events].sort((a, b) => {
+  const timestamp = (value?: string | null) => value ? new Date(value).getTime() || 0 : 0;
+  return timestamp(b.createdAt) - timestamp(a.createdAt);
+})[0];
+const hasValue = (value?: unknown): value is string => typeof value === 'string' && Boolean(value.trim());
+const hasTitle = hasValue(latestEvent?.title);
+const hasDate = hasValue(latestEvent?.date);
+const hasTime = hasValue(latestEvent?.time);
+const hasLocation = hasValue(latestEvent?.location);
+const hasRegistration = hasValue(latestEvent?.registrationUrl);
+const hasEventData = Boolean(latestEvent && [
+  latestEvent.title,
+  latestEvent.date,
+  latestEvent.time,
+  latestEvent.location,
+  latestEvent.image,
+  latestEvent.registrationUrl,
+].some(hasValue));
+const posterImage = hasValue(latestEvent?.image) ? latestEvent!.image! : undefined;
+const formattedDate = hasDate
+  ? new Date(`${latestEvent?.date}T00:00:00`).toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : undefined;
+---
+
+<section id="agenda" class="agenda-section section-pad wrap" data-reveal>
+  <div class="section-heading">
+    <div>
+      <div class="section-kicker">AGENDA KAMI SELANJUTNYA</div>
+      <h2>Acara selanjutnya menantimu.</h2>
+    </div>
+  </div>
+  <div class:list={['agenda-layout', { 'has-poster': Boolean(posterImage) }]} data-live-agenda data-agenda-layout>
+    <a
+      class="agenda-poster"
+      data-agenda-poster
+      href={hasRegistration ? latestEvent?.registrationUrl || undefined : undefined}
+      target={hasRegistration ? '_blank' : undefined}
+      rel={hasRegistration ? 'noopener noreferrer' : undefined}
+      aria-label={hasTitle ? `Daftar ${latestEvent?.title}` : 'Poster kegiatan REKAT K7'}
+      hidden={!posterImage}
+    >
+      <img
+        data-agenda-poster-image
+        src={posterImage}
+        alt={hasTitle ? `Poster ${latestEvent?.title}` : 'Poster acara REKAT K7 di Katedral Jakarta.'}
+        loading="lazy"
+      />
+    </a>
+    <div class="agenda-content" data-agenda-content aria-live="polite">
+      {hasEventData ? (
+        <div class="agenda-feature">
+          {hasTitle && <h3 class="agenda-feature-title">{latestEvent?.title}</h3>}
+          {hasTitle && (
+            <div class="agenda-feature-meta">
+              {formattedDate && <time class="agenda-event-date" datetime={latestEvent?.date || undefined}>{formattedDate}</time>}
+              {hasTime && <span class="agenda-event-time">{latestEvent?.time}</span>}
+              {hasLocation
+                ? <span class="agenda-event-location">{latestEvent?.location}</span>
+                : <span class="agenda-event-tba">TBA</span>}
+            </div>
+          )}
+          {hasTitle && hasRegistration ? (
+            <a class="agenda-register-link" href={latestEvent?.registrationUrl || undefined} target="_blank" rel="noopener noreferrer">Daftar kegiatan <ArrowUpRight /></a>
+          ) : hasTitle ? (
+            <button class="agenda-register-link is-disabled" type="button" disabled>Daftar kegiatan <ArrowUpRight /></button>
+          ) : null}
+        </div>
+      ) : (
+        <div class="agenda-feature is-placeholder">
+          <h3 class="agenda-feature-title">Tunggu kabar selanjutnya ya!</h3>
+          <p class="agenda-fallback-subtitle">Kita akan info secepatnya di Instagram/Grup WhatsApp.</p>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  type EventRecord = {
+    createdAt?: string | null;
+    title?: string | null;
+    date?: string | null;
+    time?: string | null;
+    location?: string | null;
+    image?: string | null;
+    registrationUrl?: string | null;
+  };
+
+  const hasValue = (value?: unknown): value is string => typeof value === 'string' && Boolean(value.trim());
+
+  const safeUrl = (value?: string | null) => {
+    if (!hasValue(value)) return undefined;
+    try {
+      const url = new URL(value!, window.location.origin);
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const appendArrow = (link: HTMLAnchorElement | HTMLButtonElement) => {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '2');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M7 17 17 7M7 7h10v10');
+    icon.append(path);
+    link.append(icon);
+  };
+
+  const renderAgenda = (root: HTMLElement, events: EventRecord[]) => {
+    const latest = [...events].sort((a, b) => {
+      const timestamp = (value?: string | null) => value ? new Date(value).getTime() || 0 : 0;
+      return timestamp(b.createdAt) - timestamp(a.createdAt);
+    })[0];
+    const poster = root.querySelector<HTMLAnchorElement>('[data-agenda-poster]');
+    const posterImage = root.querySelector<HTMLImageElement>('[data-agenda-poster-image]');
+    const content = root.querySelector<HTMLElement>('[data-agenda-content]');
+    if (!poster || !posterImage || !content) return;
+
+    const imageUrl = safeUrl(latest?.image);
+    root.classList.toggle('has-poster', Boolean(imageUrl));
+    poster.hidden = !imageUrl;
+    poster.removeAttribute('href');
+    poster.removeAttribute('target');
+    poster.removeAttribute('rel');
+    if (imageUrl) {
+      posterImage.src = imageUrl;
+      posterImage.alt = hasValue(latest?.title) ? `Poster ${latest?.title}` : 'Poster acara REKAT K7.';
+    } else {
+      posterImage.removeAttribute('src');
+      posterImage.alt = '';
+    }
+
+    const registrationUrl = safeUrl(latest?.registrationUrl);
+    if (imageUrl && registrationUrl) {
+      poster.href = registrationUrl;
+      poster.target = '_blank';
+      poster.rel = 'noopener noreferrer';
+      poster.setAttribute('aria-label', `Daftar ${latest?.title || 'kegiatan REKAT K7'}`);
+    }
+
+    content.replaceChildren();
+    if (!latest || !hasValue(latest.title)) {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'agenda-feature is-placeholder';
+      const title = document.createElement('h3');
+      title.className = 'agenda-feature-title';
+      title.textContent = 'Tunggu kabar selanjutnya ya!';
+      const subtitle = document.createElement('p');
+      subtitle.className = 'agenda-fallback-subtitle';
+      subtitle.textContent = 'Kita akan info secepatnya di Instagram/Grup WhatsApp.';
+      placeholder.append(title, subtitle);
+      content.append(placeholder);
+      return;
+    }
+
+    const feature = document.createElement('div');
+    feature.className = 'agenda-feature';
+    const title = document.createElement('h3');
+    title.className = 'agenda-feature-title';
+    title.textContent = latest.title.trim();
+    feature.append(title);
+
+    const metadata = document.createElement('div');
+    metadata.className = 'agenda-feature-meta';
+    if (hasValue(latest.date)) {
+      const date = new Date(`${latest.date}T00:00:00`);
+      if (!Number.isNaN(date.getTime())) {
+        const dateElement = document.createElement('time');
+        dateElement.className = 'agenda-event-date';
+        dateElement.dateTime = latest.date!.trim();
+        dateElement.textContent = date.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+        metadata.append(dateElement);
+      }
+    }
+    if (hasValue(latest.time)) {
+      const time = document.createElement('span');
+      time.className = 'agenda-event-time';
+      time.textContent = latest.time!.trim();
+      metadata.append(time);
+    }
+    const location = document.createElement('span');
+    location.className = hasValue(latest.location) ? 'agenda-event-location' : 'agenda-event-tba';
+    location.textContent = hasValue(latest.location) ? latest.location!.trim() : 'TBA';
+    metadata.append(location);
+    feature.append(metadata);
+
+    if (registrationUrl) {
+      const link = document.createElement('a');
+      link.className = 'agenda-register-link';
+      link.href = registrationUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.append(document.createTextNode('Daftar kegiatan '));
+      appendArrow(link);
+      feature.append(link);
+    } else {
+      const unavailable = document.createElement('button');
+      unavailable.className = 'agenda-register-link is-disabled';
+      unavailable.type = 'button';
+      unavailable.disabled = true;
+      unavailable.append(document.createTextNode('Daftar kegiatan '));
+      appendArrow(unavailable);
+      feature.append(unavailable);
+    }
+
+    content.append(feature);
+  };
+
+  const refreshLiveAgenda = async () => {
+    const root = document.querySelector<HTMLElement>('[data-live-agenda]');
+    if (!root || root.dataset.loading === 'true' || root.dataset.loaded === 'true') return;
+    root.dataset.loading = 'true';
+    try {
+      const response = await fetch('/api/events', {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (!response.ok) return;
+      const events: unknown = await response.json();
+      if (!Array.isArray(events)) return;
+      renderAgenda(root, events as EventRecord[]);
+      root.dataset.loaded = 'true';
+    } catch {
+      // Keep the build-time JSON content visible if the live endpoint is unavailable.
+    } finally {
+      delete root.dataset.loading;
+    }
+  };
+
+  document.addEventListener('astro:page-load', refreshLiveAgenda);
+  void refreshLiveAgenda();
+</script>
