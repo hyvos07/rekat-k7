@@ -17,7 +17,12 @@ const organizationData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Remaja Katolik Katedral Jakarta',
-  alternateName: 'REKAT K7',
+  alternateName: [
+    'REKAT K7', 
+    'REKAT Katedral',
+    'REKAT Katedral Jakarta',
+    'Remaja Katolik Katedral'
+  ],
   url: new URL('/', siteURL).toString(),
   logo: new URL('/assets/rekat-logo.webp', siteURL).toString(),
   sameAs: ['https://www.instagram.com/rekat.katedraljkt/'],
