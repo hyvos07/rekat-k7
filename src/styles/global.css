@@ -546,7 +546,7 @@ p {
     max-width: 560px;
     font: 22px/1.55 var(--serif);
     color: #655d52;
-    margin: 0 0 21px
+    margin: 0 0 64px
 }
 
 .under-link {
@@ -745,7 +745,7 @@ p {
     max-width: 100%;
     justify-self: start;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 12px;
 }
 
 .agenda-poster img {
@@ -772,7 +772,7 @@ p {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    margin: 0;
+    margin-bottom: 6px;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
@@ -1191,7 +1191,7 @@ body:not([data-page="home"]) .site-footer {
 .footer-main {
     padding-block: 56px 124px;
     display: grid;
-    grid-template-columns: 2fr 1fr 1.2fr;
+    grid-template-columns: 2fr 1.2fr;
     gap: 56px
 }
 
@@ -1328,6 +1328,12 @@ body:not([data-page="home"]) .site-footer {
     font: 600 44px/1.1 var(--sans);
     letter-spacing: -.05em;
     margin: 18px 0 23px
+}
+
+.gallery-hero > .page-emoji-space img {
+    display: block;
+    width: clamp(78px, 9vw, 116px);
+    height: auto;
 }
 
 .gallery-hero {
@@ -1729,7 +1735,7 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .footer-main {
-        grid-template-columns: 1.4fr 1fr 1fr
+        grid-template-columns: 1.4fr 1fr
     }
 
 }
@@ -1881,6 +1887,7 @@ body:not([data-page="home"]) .site-footer {
 
     .site-nav {
         position: absolute;
+        z-index: 1;
         top: 69px;
         left: 0;
         right: 0;
@@ -1892,7 +1899,8 @@ body:not([data-page="home"]) .site-footer {
         align-items: stretch;
         gap: 0;
         background: var(--paper);
-        border-bottom: 1px solid var(--line)
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 14px 24px rgba(41, 34, 25, .14)
     }
 
     .site-nav.is-open {
@@ -1997,14 +2005,14 @@ body:not([data-page="home"]) .site-footer {
         gap: 54px;
         margin: 54px auto 0;
         padding: 8px 10px 20px;
-        max-width: 320px;
+        max-width: 290px;
     }
 
     .faq-note,
     .faq-note:nth-child(3) {
         width: 100%;
         min-height: 0;
-        padding: 24px 24px 46px;
+        padding: 32px 24px;
     }
 
     .faq-note:nth-child(2) { transform: rotate(.8deg); }
@@ -2055,7 +2063,14 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .moment-wall[data-frame-count] .moment-frame {
-        height: 230px;
+        height: auto;
+        width: 100%;
+    }
+
+    .moment-wall[data-frame-count] .moment-frame img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
     }
 
     .moment-frame {
@@ -2107,6 +2122,7 @@ body:not([data-page="home"]) .site-footer {
 
     .agenda-feature-title {
         font-size: 22px;
+        margin: 6px 0;
     }
 
     .agenda-fallback-subtitle {
@@ -2224,9 +2240,18 @@ body:not([data-page="home"]) .site-footer {
         flex: 0 0 auto;
         width: auto;
         height: auto;
-        margin: 0 0 24px;
-        font-size: 46px;
+        margin: 0 0 28px;
         animation-name: gallery-camera-float-mobile;
+    }
+
+    .gallery-hero { padding-top: 38px; }
+
+    .gallery-hero > .page-emoji-space img {
+        display: block;
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        filter: drop-shadow(0 8px 8px rgba(53, 39, 24, .14));
     }
 
     .page-hero > .section-kicker { order: 1; }
@@ -2356,6 +2381,29 @@ body:not([data-page="home"]) .site-footer {
     .agenda-layout.has-poster {
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
+    }
+
+    .agenda-poster {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        justify-self: center;
+        padding: 0;
+        background: transparent;
+        border-radius: 12px;
+    }
+
+    .agenda-poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .agenda-register-link {
+        width: max-content;
+        max-width: none;
+        flex: 0 0 max-content;
+        white-space: nowrap;
+        padding-inline: 16px;
     }
 }
 
