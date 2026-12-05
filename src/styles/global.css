@@ -239,13 +239,6 @@ img {
     padding: 35px 0 46px
 }
 
-@media (min-width: 1200px) {
-    .hero-copy {
-        position: relative;
-        left: calc(-1 * clamp(20px, 2.4vw, 40px))
-    }
-}
-
 .eyebrow,
 .section-kicker {
     font-size: 12px;
@@ -481,7 +474,7 @@ p {
     position: relative;
     isolation: isolate;
     min-height: 190px;
-    padding: 26px 26px 48px;
+    padding: 26px 26px 36px;
     overflow: hidden;
     border-radius: 0;
     background: var(--note-bg);
@@ -494,8 +487,8 @@ p {
 }
 
 .faq-note:nth-child(1) { --note-tilt: -1.4deg; }
-.faq-note:nth-child(2) { --note-tilt: 1.2deg; margin-top: 18px; }
-.faq-note:nth-child(3) { --note-tilt: -.8deg; margin-top: 5px; }
+.faq-note:nth-child(2) { --note-tilt: 1.2deg; }
+.faq-note:nth-child(3) { --note-tilt: -.8deg; }
 .faq-note-sun { --note-bg: #ffdc5e; }
 .faq-note-blue { --note-bg: #b8def3; }
 .faq-note-red {
@@ -920,17 +913,29 @@ p {
     align-items: center;
     gap: 8px;
     width: max-content;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
     border: 0;
     border-radius: 99px;
     padding: 9px 13px;
     background: var(--red);
     color: #fff;
-    font-size: 11px;
-    font-weight: 600;
+    font: 600 12px/1.2 var(--sans);
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
 .agenda-register-link .arrow-up-right { width: 13px; height: 13px; }
 .agenda-register-link:disabled { background: #d8d2ca; color: #817b73; cursor: not-allowed; }
+.agenda-register-link:not(:disabled):hover,
+.agenda-register-link:not(:disabled):focus-visible {
+    background: var(--red-dark);
+    box-shadow: 0 8px 20px rgba(80, 36, 26, .16);
+    transform: translateY(-2px);
+}
 
 .empty-spark {
     color: var(--gold);
@@ -1071,7 +1076,7 @@ p {
 }
 
 .map-wrap {
-    height: 340px;
+    height: 320px;
     position: relative;
     background: #e6e3d7;
     overflow: hidden
@@ -1104,7 +1109,7 @@ p {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 24px;
     max-width: 520px;
     color: #fff;
     text-align: left
@@ -1620,12 +1625,12 @@ body:not([data-page="home"]) .site-footer {
     border: 1px solid rgba(221, 213, 201, .65);
     border-radius: 14px;
     background: #fff;
-    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease
+    transition: border-color .2s ease, background-color .2s ease
 }
 
 .contact-social:hover {
     border-color: rgba(201, 187, 169, .8);
-    box-shadow: none
+    background: #f2f1ee
 }
 
 .social-logo {
@@ -2172,7 +2177,8 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .map-wrap {
-        height: 300px
+        height: 300px;
+        margin-top: 20px
     }
 
     .closing-inner {
