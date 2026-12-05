@@ -121,6 +121,7 @@ const formattedDate = hasDate
 
   const appendArrow = (link: HTMLAnchorElement | HTMLButtonElement) => {
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.classList.add('arrow-up-right');
     icon.setAttribute('viewBox', '0 0 24 24');
     icon.setAttribute('fill', 'none');
     icon.setAttribute('stroke', 'currentColor');
