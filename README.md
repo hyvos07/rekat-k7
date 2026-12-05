@@ -1,3 +1,7 @@
+Made with GPT 6 - Luna. I just want to test this model's capability :D
+
+I decided to bundle all locally for now, from images to gallery. Working on the dashboard later (not sure when).
+
 ## Run locally
 
 Install dependencies and start the Astro development server:
