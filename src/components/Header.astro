@@ -1,6 +1,5 @@
 ---
 import { photos } from '../data/photos';
-import ArrowUpRight from './ArrowUpRight.astro';
 const { active = 'home' } = Astro.props;
 const links = [
   { href: '/', label: 'Beranda', key: 'home' },
@@ -23,7 +22,7 @@ const links = [
           {link.key === 'home' ? (
             <span class="nav-link-copy"><strong>{link.label}</strong></span>
           ) : (
-            <><span class="nav-gallery-stack" aria-hidden="true">{photos.slice(0, 3).map((photo) => <img src={photo.src} alt="" />)}</span><span class="nav-link-copy"><strong>{link.label}</strong></span><ArrowUpRight class="nav-gallery-arrow" /></>
+            <><span class="nav-gallery-stack" aria-hidden="true">{photos.slice(0, 3).map((photo) => <img src={photo.src} alt="" />)}</span><span class="nav-link-copy"><strong>{link.label}</strong></span></>
           )}
         </a>
       ))}
