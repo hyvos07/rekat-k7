@@ -11,40 +11,62 @@ const cards = photos.slice(0, 3);
 </button>}
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-photo-shuffle]').forEach((gallery) => {
-    const cards = [...gallery.querySelectorAll<HTMLElement>('[data-shuffle-card]')];
-    let autoShuffleTimer: number | undefined;
+  const initializedGalleries = new WeakSet<HTMLElement>();
 
-    const scheduleAutoShuffle = () => {
-      window.clearTimeout(autoShuffleTimer);
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      autoShuffleTimer = window.setTimeout(() => {
+  const initializePhotoShuffle = () => {
+    document.querySelectorAll<HTMLElement>('[data-photo-shuffle]').forEach((gallery) => {
+      if (initializedGalleries.has(gallery)) return;
+      initializedGalleries.add(gallery);
+
+      const cards = [...gallery.querySelectorAll<HTMLElement>('[data-shuffle-card]')];
+      let autoShuffleTimer: number | undefined;
+      let finishShuffleTimer: number | undefined;
+      let unlockShuffleTimer: number | undefined;
+
+      const scheduleAutoShuffle = () => {
+        window.clearTimeout(autoShuffleTimer);
+        if (cards.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        autoShuffleTimer = window.setTimeout(() => {
+          if (!gallery.isConnected) return;
+          if (shuffle()) scheduleAutoShuffle();
+        }, 5000);
+      };
+
+      const shuffle = () => {
+        if (gallery.classList.contains('is-shuffling')) return false;
+        const front = cards.find((card) => card.dataset.position === '0');
+        gallery.classList.add('is-shuffling');
+        front?.classList.add('is-moving');
+
+        finishShuffleTimer = window.setTimeout(() => {
+          cards.forEach((card) => {
+            const position = Number(card.dataset.position || 0);
+            card.dataset.position = String((position + cards.length - 1) % cards.length);
+          });
+          front?.classList.remove('is-moving');
+          unlockShuffleTimer = window.setTimeout(() => gallery.classList.remove('is-shuffling'), 350);
+        }, 220);
+        return true;
+      };
+
+      const handleClick = () => {
         if (shuffle()) scheduleAutoShuffle();
-      }, 5000);
-    };
+      };
+      const cleanup = () => {
+        window.clearTimeout(autoShuffleTimer);
+        window.clearTimeout(finishShuffleTimer);
+        window.clearTimeout(unlockShuffleTimer);
+        gallery.removeEventListener('click', handleClick);
+      };
 
-    const shuffle = () => {
-      if (gallery.classList.contains('is-shuffling')) return false;
-      const front = cards.find((card) => card.dataset.position === '0');
-      gallery.classList.add('is-shuffling');
-      front?.classList.add('is-moving');
-
-      window.setTimeout(() => {
-        cards.forEach((card) => {
-          const position = Number(card.dataset.position || 0);
-          card.dataset.position = String((position + cards.length - 1) % cards.length);
-        });
-        front?.classList.remove('is-moving');
-        window.setTimeout(() => gallery.classList.remove('is-shuffling'), 350);
-      }, 220);
-      return true;
-    };
-
-    gallery.addEventListener('click', () => {
-      if (shuffle()) scheduleAutoShuffle();
+      gallery.addEventListener('click', handleClick);
+      document.addEventListener('astro:before-swap', cleanup, { once: true });
+      scheduleAutoShuffle();
     });
-    if (cards.length > 1) scheduleAutoShuffle();
-  });
+  };
+
+  document.addEventListener('astro:page-load', initializePhotoShuffle);
+  initializePhotoShuffle();
 </script>
 
 <style>
@@ -85,8 +107,8 @@ const cards = photos.slice(0, 3);
   .photo-shuffle:disabled { cursor: default; }
   @media (max-width: 900px) { .photo-shuffle { width: 320px; } .photo-shuffle-card { left: 12px; } }
   @media (max-width: 640px) {
-    .photo-shuffle { justify-self: center; width: min(280px, calc(100vw - 64px)); height: 300px; margin: 42px auto 0; }
-    .photo-shuffle-card { left: calc((100% - min(200px, 100vw - 128px)) / 2); width: min(200px, calc(100vw - 128px)); height: 252px; }
+    .photo-shuffle { justify-self: center; width: min(280px, calc(100vw - 64px)); height: 280px; margin: 32px auto 0; }
+    .photo-shuffle-card { left: calc((100% - min(180px, 100vw - 128px)) / 2); width: min(180px, calc(100vw - 128px)); height: 226px; }
     .photo-shuffle-card[data-position="0"] { transform: translate(8px, 0) rotate(2deg); }
     .photo-shuffle-card[data-position="1"] { transform: translate(-5px, 5px) rotate(-4deg) scale(.96); }
     .photo-shuffle-card[data-position="2"] { transform: translate(10px, 10px) rotate(5deg) scale(.92); }

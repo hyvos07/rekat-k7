@@ -503,7 +503,7 @@ p {
 
 .faq-note h3 {
     margin: 0 0 12px;
-    font: 800 clamp(17px, 1.7vw, 21px)/1.18 var(--sans);
+    font: 800 clamp(17px, 1.7vw, 20px)/1.18 var(--sans);
     letter-spacing: -.035em
 }
 
@@ -537,7 +537,7 @@ p {
 
 .intro-lead {
     max-width: 560px;
-    font: 22px/1.55 var(--serif);
+    font: 21px/1.55 var(--serif);
     color: #655d52;
     margin: 0 0 64px
 }
@@ -925,10 +925,15 @@ p {
     font: 600 12px/1.2 var(--sans);
     text-align: center;
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
-.agenda-register-link .arrow-up-right { width: 13px; height: 13px; }
+.agenda-register-link .arrow-up-right {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+}
 .agenda-register-link:disabled { background: #d8d2ca; color: #817b73; cursor: not-allowed; }
 .agenda-register-link:not(:disabled):hover,
 .agenda-register-link:not(:disabled):focus-visible {
@@ -2021,7 +2026,7 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .faq-note:nth-child(2) { transform: rotate(.8deg); }
-    .faq-note h3 { font-size: 19px; }
+    .faq-note h3 { font-size: 18px; }
     .faq-note p { font-size: 13px; }
 
     .intro-copy h2,
@@ -2032,7 +2037,7 @@ body:not([data-page="home"]) .site-footer {
     }
 
     .intro-lead {
-        font-size: 20px
+        font-size: 18px
     }
 
     .moments-section {
